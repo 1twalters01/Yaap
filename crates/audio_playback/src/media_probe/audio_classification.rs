@@ -1,6 +1,23 @@
-use symphonia::core::{codecs::{CodecParameters, audio::AudioCodecId}, errors::Error as SymphoniaError, formats::FormatReader, io::MediaSourceStream};
+use symphonia::core::{
+    codecs::{CodecParameters, audio::AudioCodecId},
+    errors::Error as SymphoniaError,
+    formats::FormatReader,
+    io::MediaSourceStream,
+};
 
-use crate::media_probe::{errors::{AudioEncodingError, AudioFormatError, AudioStreamError}, prober::AudioProber, reader::{AudioTrackInfo, AudioTrackSelection, ProbedAudioReader}};
+use crate::media_probe::{
+    audio_metadata::{AudioStreamMetadata, extract_audio_metadata},
+    errors::{AudioEncodingError, AudioFormatError, AudioStreamError},
+    prober::AudioProber,
+    reader::{AudioTrackInfo, AudioTrackSelection, ProbedAudioReader},
+};
+
+pub struct IdentifiedAudioStream<'a> {
+    pub classification: AudioStreamClassification,
+    pub metadata: AudioStreamMetadata,
+    pub track_id: u32,
+    pub reader: Box<dyn FormatReader + 'a>,
+}
 
 pub struct IdentifiedAudioStream<'a> {
     pub classification: AudioStreamClassification,
@@ -24,12 +41,13 @@ pub(crate) fn identify_audio_stream<'a, P: AudioProber>(
         .probe_stream(media_source_stream)
         .map_err(|error| map_probe_error(error))?;
 
-    let (classification, track) =
-        identify_classification(probed.probed_reader.as_ref(), selection)?;
+    let identified_audio_track =
+        identify_audio_track(probed.probed_reader.as_ref(), selection)?;
 
     Ok(IdentifiedAudioStream {
-        classification,
-        track_id: track.id,
+        classification: identified_audio_track.classification,
+        metadata: identified_audio_track.metadata,
+        track_id: identified_audio_track.track_info.track.id,
         reader: probed.reader,
     })
 }
@@ -52,17 +70,31 @@ pub fn map_probe_error(error: SymphoniaError) -> AudioStreamError {
     }
 }
 
-pub fn identify_classification(
+pub fn identify_audio_track(
     probed_reader: &dyn ProbedAudioReader,
     selection: AudioTrackSelection,
-) -> Result<(AudioStreamClassification, AudioTrackInfo<'_>), AudioStreamError>
-{
+) -> Result<IdentifiedAudioTrack<'_>, AudioStreamError> {
     let format = probed_reader.format_short_name().to_owned();
-    let track = probed_reader.select_audio_track(selection)?;
+    let track_info = probed_reader.select_audio_track(selection)?;
 
-    let classification = extract_classification(format, track.codec_params)?;
+    let metadata = extract_audio_metadata(track_info.track)?;
 
-    Ok((classification, track))
+    let classification = extract_classification(
+        format,
+        track_info.track.codec_params.as_ref(),
+    )?;
+
+    Ok(IdentifiedAudioTrack {
+        classification,
+        metadata,
+        track_info,
+    })
+}
+
+pub struct IdentifiedAudioTrack<'a> {
+    pub classification: AudioStreamClassification,
+    pub metadata: AudioStreamMetadata,
+    pub track_info: AudioTrackInfo<'a>,
 }
 
 fn extract_classification(
@@ -78,10 +110,10 @@ fn extract_classification(
 
     let audio_params = match params {
         CodecParameters::Audio(audio) => audio,
-        // @relation(APLLSR-006, scope=line)
+        // @relation(APLLSR-003, scope=line)
         _ => {
-            return Err(AudioStreamError::Encoding(
-                AudioEncodingError::Unknown(
+            return Err(AudioStreamError::Format(
+                AudioFormatError::Unsupported(
                     "Codec parameters do not describe an audio stream"
                         .to_owned(),
                 ),
@@ -94,4 +126,3 @@ fn extract_classification(
         encoding: audio_params.codec,
     })
 }
-

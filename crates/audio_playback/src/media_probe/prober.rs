@@ -1,4 +1,10 @@
-use symphonia::core::{codecs::CodecParameters, errors::Error as SymphoniaError, formats::{FormatOptions, FormatReader, probe::Hint}, io::MediaSourceStream, meta::MetadataOptions};
+use symphonia::core::{
+    codecs::CodecParameters,
+    errors::Error as SymphoniaError,
+    formats::{FormatOptions, FormatReader, probe::Hint},
+    io::MediaSourceStream,
+    meta::MetadataOptions,
+};
 
 use crate::media_probe::reader::{ProbedAudioReader, SymphoniaProbedReader};
 
@@ -39,7 +45,7 @@ impl AudioProber for SymphoniaProber {
             .filter(|track| {
                 matches!(track.codec_params, Some(CodecParameters::Audio(_)))
             })
-            .map(|track| (track.id, track.codec_params.clone()))
+            .cloned()
             .collect();
 
         let probed_reader = Box::new(SymphoniaProbedReader {
