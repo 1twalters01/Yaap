@@ -19,6 +19,12 @@ pub struct IdentifiedAudioStream<'a> {
     pub reader: Box<dyn FormatReader + 'a>,
 }
 
+pub struct IdentifiedAudioStream<'a> {
+    pub classification: AudioStreamClassification,
+    pub track_id: u32,
+    pub reader: Box<dyn FormatReader + 'a>,
+}
+
 #[derive(Debug, PartialEq, Eq)]
 pub struct AudioStreamClassification {
     pub format: String,
