@@ -2,7 +2,7 @@
 ## Requirements
 - Subsystem: Audio Playback
 - Subsystem Requirements Covered:
-  - APSSR: 003, 084
+  - APSSR: 003, 084, 085
 - Software Requirements Created:
   - APHLSR:
   - APLLSR:
