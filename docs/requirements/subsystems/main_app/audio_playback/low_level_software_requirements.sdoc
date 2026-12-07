@@ -252,4 +252,163 @@ RELATIONS:
 
 [[/SECTION]]
 
+[[SECTION]]
+TITLE: Audio Stream Decoding
+
+[REQUIREMENT]
+UID: APLLSR-021
+TITLE: FLAC Frame Decoding
+STATEMENT: >>>
+The software shall decode the audio frames contained in a supported FLAC file.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: APHLSR-009
+
+[REQUIREMENT]
+UID: APLLSR-022
+TITLE: FLAC Sample Extraction
+STATEMENT: >>>
+The software shall extract the decoded audio sample values from each 
+successfully decoded FLAC frame.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: APHLSR-009
+
+[REQUIREMENT]
+UID: APLLSR-023
+TITLE: FLAC Decoded Sample Ordering
+STATEMENT: >>>
+The software shall maintain the original temporal ordering of audio samples 
+when decoding a FLAC file.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: APHLSR-009
+
+[REQUIREMENT]
+UID: APLLSR-024
+TITLE: End of File Handling
+STATEMENT: >>>
+The software shall identify when all audio frames in a file have been decoded.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: APHLSR-009
+
+[REQUIREMENT]
+UID: APLLSR-025
+TITLE: FLAC Decoding Error Generation
+STATEMENT: >>>
+The software shall generate a Decoding Error when a FLAC file cannot be 
+decoded.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: APHLSR-009
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: PCM Representation
+
+[REQUIREMENT]
+UID: APLLSR-026
+TITLE: PCM Sample Representation
+STATEMENT: >>>
+The software shall represent decoded FLAC audio samples using a numerical 
+representation capable of preserving the required sample values.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: APHLSR-010
+- TYPE: Parent
+  VALUE: APHLSR-013
+
+[REQUIREMENT]
+UID: APLLSR-027
+TITLE: PCM Channel Association
+STATEMENT: >>>
+The software shall associate each decoded PCM sample frame with the 
+corresponding audio channels.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: APHLSR-010
+- TYPE: Parent
+  VALUE: APHLSR-011
+
+[REQUIREMENT]
+UID: APLLSR-028
+TITLE: PCM Sample Rate Association
+STATEMENT: >>>
+The software shall associate each decoded PCM sample frame with the 
+sample rate of the source FLAC audio.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: APHLSR-010
+- TYPE: Parent
+  VALUE: APHLSR-011
+
+[REQUIREMENT]
+UID: APLLSR-029
+TITLE: PCM Sample Frame Organisation
+STATEMENT: >>>
+The software shall maintain the channel association and temporal ordering of 
+samples within each PCM sample frame.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: APHLSR-010
+- TYPE: Parent
+  VALUE: APHLSR-011
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Decoding Fidelity
+
+[REQUIREMENT]
+UID: APLLSR-030
+TITLE: FLAC Sample Value Preservation
+STATEMENT: >>>
+The software shall preserve the numerical value of each decoded sample 
+relative to its corresponding original FLAC audio sample value.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: APHLSR-012
+- TYPE: Parent
+  VALUE: APHLSR-013
+
+[REQUIREMENT]
+UID: APLLSR-031
+TITLE: FLAC Channel Preservation
+STATEMENT: >>>
+The software shall preserve the original channel association of decoded FLAC 
+audio samples.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: APHLSR-012
+- TYPE: Parent
+  VALUE: APHLSR-013
+
+[REQUIREMENT]
+UID: APLLSR-032
+TITLE: FLAC Sample Count Preservation
+STATEMENT: >>>
+The software shall preserve the number of audio samples represented by the FLAC 
+file during decoding.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: APHLSR-012
+- TYPE: Parent
+  VALUE: APHLSR-013
+
+[[/SECTION]]
+
 [[/SECTION]]
