@@ -278,10 +278,10 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: APLLSR-023
-TITLE: FLAC Decoded Sample Ordering
+TITLE: FLAC Decoding Error Generation
 STATEMENT: >>>
-The software shall maintain the original temporal ordering of audio samples 
-when decoding a FLAC file.
+The software shall generate a Decoding Error when a FLAC file cannot be 
+decoded.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -299,19 +299,14 @@ RELATIONS:
 
 [REQUIREMENT]
 UID: APLLSR-025
-TITLE: FLAC Decoding Error Generation
+TITLE: FLAC Decoded Sample Ordering
 STATEMENT: >>>
-The software shall generate a Decoding Error when a FLAC file cannot be 
-decoded.
+The software shall maintain the original temporal ordering of audio samples 
+when decoding a FLAC file.
 <<<
 RELATIONS:
 - TYPE: Parent
   VALUE: APHLSR-009
-
-[[/SECTION]]
-
-[[SECTION]]
-TITLE: PCM Representation
 
 [REQUIREMENT]
 UID: APLLSR-026
@@ -364,11 +359,6 @@ RELATIONS:
   VALUE: APHLSR-010
 - TYPE: Parent
   VALUE: APHLSR-011
-
-[[/SECTION]]
-
-[[SECTION]]
-TITLE: Decoding Fidelity
 
 [REQUIREMENT]
 UID: APLLSR-030
