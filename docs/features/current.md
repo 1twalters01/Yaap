@@ -4,8 +4,8 @@
 - Subsystem Requirements Covered:
   - APSSR: 003, 084, 085
 - Software Requirements Created:
-  - APHLSR:
-  - APLLSR:
+  - APHLSR: 010, 011, 012, 013
+  - APLLSR: 021, 022, 023, 024, 025, 026, 027, 028, 029, 030, 031, 032
 - Tests Created:
   - APLLSR:
 
