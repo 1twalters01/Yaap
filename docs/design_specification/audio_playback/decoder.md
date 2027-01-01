@@ -36,22 +36,92 @@ execution contexts.
 ## 4. Audio Decoder Abstraction
 
 ## 5. PCM Representation
+YAAP will define a PCM sample format for further use downstream that is consistent and independent of the source audio encoding.
 
 ### 5.1 PCM Format
+Describes the properties of a PCM audio block.
+
+The format will contain:
+* Sample rate
+* Number of audio channels
+* PCM sample representation
+
+Channel layout may be introduced if needed by downstream processing.
 
 ### 5.2 PCM Samples
+Represents a block of decoded PCM audio samples and its associated PCM Format.
+
+The representation will:
+* Preserve the temporal ordering of decoded samples
+* Preserve the association between samples and their audio channels
+* Maintain sufficient numerical precision to meet APLLSR 030
+* Provide samples in a format suitable for playback and subsequent processing
+
+Conversion to a lower precision representation must not discard sample information.
 
 ## 6. PCM Buffering and Transport
+Decoded PCM samples will be transferred to the downstream playback pipeline through a bounded single producer, single consumer ring buffer.
+
+The initial implementation will use a heap allocated ring buffer provided by the ringbuf crate.
 
 ## 6.1 PCM Ring Buffer
+Responsible for creating and splitting the underlying ring buffer into its producer and consumer endpoints.
+
+The number of channels will be taken into consideration when calculating the corresponding sample capacity.
+
+The buffer will be preallocated to avoid runtime allocation during normal playback.
+
 
 ## 6.2 PCM Producer
+Encapsulates the producer endpoint of the ring buffer.
+
+Its responsibilities will include:
+* Accepting decoded PCM sample blocks
+* Writing samples to the ring buffer
+* Maintaining complete audio frame boundaries when writing samples
+* Handling insufficient buffer capacity
 
 ## 6.3 PCM Consumer
+Encapsulates the consumer endpoint of the ring buffer.
+
+Its responsibilities will include:
+* Reading PCM samples from the ring buffer
+* Maintaining complete audio frame boundaries when reading samples
 
 ## 7. End-of-Stream Handling
+The decoder will indicate when the source audio stream has been fully decoded.
+
+End of stream handling will distinguish between:
+* No more encoded packets being available from the source
+* All packets having been decoded
+* All decoded PCM samples having been consumed by the downstream pipeline.
+
+The absence of further decoded packets do not necessarily mean that all buffered PCM samples have already been played.
 
 ## 8. Error Handling
+Errors may occur during;
+* Decoder initialisation
+* Encoded packet retrieval
+* Packet decoding
+* PCM conversion
+* PCM buffer submission
 
-## 9. Future Considerations
+The implementation should distinguish between decoding errors and errors associated with PCM transport.
 
+## 9. Threading and Synchronisation
+The decoder and audio output consumer will operate in separate execution contexts.
+
+The ring buffer should provide non blocking, single producer, single consumer communication.
+
+The audio output callback must not perform blocking operations, file I/O or unnecessary memory allocation.
+
+The producer and consumer must maintain the integrity of complete PCM audio frames when transferring samples.
+
+## 10. Future Considerations
+The initial implementation will not include seeking.
+
+Future work will consider:
+* Seeking ot a specific playback position
+* Decoder state management during seeking
+* Discarding stale buffered PCM samples after a seek
+* Coordinating decoder and consumer state during playback transitions.
