@@ -14,12 +14,12 @@ use crate::decoder::{
 
 pub struct PcmProducer {
     producer: HeapProd<f32>,
-    format: PcmFormat,
+    pcm_format: PcmFormat,
 }
 
 impl PcmProducer {
     pub fn push_slice(&mut self, samples: &[f32]) -> usize {
-        let channels = self.format.channels;
+        let channels = self.pcm_format.channels;
 
         let input_len = samples.len() - samples.len() % channels;
         let writable_len = input_len.min(self.vacant_len());
@@ -38,25 +38,25 @@ impl PcmProducer {
     }
 
     pub fn vacant_len(&self) -> usize {
-        let channels = self.format.channels;
+        let channels = self.pcm_format.channels;
         let capacity = self.producer.vacant_len();
 
         capacity - (capacity % channels)
     }
 
-    pub fn format(&self) -> &PcmFormat {
-        &self.format
+    pub fn pcm_format(&self) -> &PcmFormat {
+        &self.pcm_format
     }
 }
 
 pub struct PcmConsumer {
     consumer: HeapCons<f32>,
-    format: PcmFormat,
+    pcm_format: PcmFormat,
 }
 
 impl PcmConsumer {
     pub fn pop_into_or_silence(&mut self, out: &mut [f32]) {
-        let channels = self.format.channels;
+        let channels = self.pcm_format.channels;
         let aligned_len = out.len() - (out.len() % channels);
 
         let read = self.consumer.pop_slice(&mut out[..aligned_len]);
@@ -70,8 +70,8 @@ impl PcmConsumer {
         self.consumer.clear();
     }
 
-    pub fn format(&self) -> &PcmFormat {
-        &self.format
+    pub fn pcm_format(&self) -> &PcmFormat {
+        &self.pcm_format
     }
 }
 
@@ -82,37 +82,37 @@ pub struct PcmRingBuffer {
 
 impl PcmRingBuffer {
     pub fn with_duration_capacity(
-        format: PcmFormat,
+        pcm_format: PcmFormat,
         seconds: f64,
     ) -> Result<Self, DecoderError> {
-        Self::validate_format(&format)?;
+        Self::validate_format(&pcm_format)?;
         Self::validate_seconds(seconds)?;
 
-        let total_samples = Self::calculate_capacity(&format, seconds)?;
+        let total_samples = Self::calculate_capacity(&pcm_format, seconds)?;
 
         let rb = HeapRb::<f32>::new(total_samples);
         let (prod, cons) = rb.split();
 
         let producer = PcmProducer {
             producer: prod,
-            format: format.clone(),
+            pcm_format: pcm_format.clone(),
         };
         let consumer = PcmConsumer {
             consumer: cons,
-            format,
+            pcm_format,
         };
 
         Ok(Self { producer, consumer })
     }
 
-    fn validate_format(format: &PcmFormat) -> Result<(), DecoderError> {
-        if format.channels == 0 {
+    fn validate_format(pcm_format: &PcmFormat) -> Result<(), DecoderError> {
+        if pcm_format.channels == 0 {
             return Err(DecoderError::Ringbuf(RingbufError::InvalidChannels(
                 ChannelError::ChannelCountIsZero,
             )));
         }
 
-        if format.sample_rate == 0 {
+        if pcm_format.sample_rate == 0 {
             return Err(DecoderError::Ringbuf(
                 RingbufError::InvalidSampleRate(
                     SampleRateError::SampleRateIsZero,
@@ -146,11 +146,12 @@ impl PcmRingBuffer {
     }
 
     fn calculate_capacity(
-        format: &PcmFormat,
+        pcm_format: &PcmFormat,
         seconds: f64,
     ) -> Result<usize, DecoderError> {
-        let sample_count =
-            format.sample_rate as f64 * format.channels as f64 * seconds;
+        let sample_count = pcm_format.sample_rate as f64
+            * pcm_format.channels as f64
+            * seconds;
 
         if !sample_count.is_finite() || sample_count >= usize::MAX as f64 {
             return Err(DecoderError::Ringbuf(
@@ -163,7 +164,7 @@ impl PcmRingBuffer {
         let total_samples = sample_count.floor() as usize;
 
         let aligned_samples =
-            total_samples - (total_samples % format.channels);
+            total_samples - (total_samples % pcm_format.channels);
 
         if aligned_samples == 0 {
             return Err(DecoderError::Ringbuf(
