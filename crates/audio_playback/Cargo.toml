@@ -4,5 +4,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+cpal = "0.18.2"
+ringbuf = "0.6.1"
 symphonia = { version = "0.6.1", features = ["flac",] }
 thiserror = "2.0.21"

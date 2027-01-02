@@ -71,6 +71,8 @@ The number of channels will be taken into consideration when calculating the cor
 
 The buffer will be preallocated to avoid runtime allocation during normal playback.
 
+The ring buffer will always contain complete frames.
+
 
 ## 6.2 PCM Producer
 Encapsulates the producer endpoint of the ring buffer.
