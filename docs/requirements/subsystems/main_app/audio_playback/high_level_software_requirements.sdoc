@@ -118,6 +118,50 @@ RELATIONS:
 - TYPE: Parent
   VALUE: APSSR-003
 
+[REQUIREMENT]
+UID: APHLSR-010
+TITLE: FLAC Decoded Sample Representaiton
+STATEMENT: >>>
+The software shall represent decoded FLAC audio samples in a format suitable 
+for subsequent audio processing and playback.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: APSSR-003
+
+[REQUIREMENT]
+UID: APHLSR-011
+TITLE: FLAC Decoded Audio Properties
+STATEMENT: >>>
+The software shall associate decoded FLAC audio samples with their 
+corresponding sample rate and channel count.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: APSSR-003
+
+[REQUIREMENT]
+UID: APHLSR-012
+TITLE: FLAC Audio Decoding Fidelity
+STATEMENT: >>>
+The software shall decode FLAC audio streams without introducing additional 
+loss of audio information.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: APSSR-084
+
+[REQUIREMENT]
+UID: APHLSR-013
+TITLE: FLAC Lossless Sample Preservation
+STATEMENT: >>>
+The software shall preserve the original sample values when decoding losslessly
+encoded FLAC audio data.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: APSSR-084
+
 [[/SECTION]]
 
 [[/SECTION]]
